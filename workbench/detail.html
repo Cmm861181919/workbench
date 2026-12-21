@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日事项记录 · 川禾川调工作台</title>
+<style>
+
+:root{
+  --gold1:#e9c07d;--gold2:#dfa34d;--gold3:#d4882e;--gold4:#c06e24;
+  --cyan1:#7fe0e6;--cyan2:#5fd0d6;--cyan3:#2a9d9f;
+  --mag1:#e3a3d6;--mag2:#d984c4;--mag3:#a64bd6;
+  --char900:#0a0a0a;--char800:#131313;--char700:#1d1d1d;
+  --ink:#f2efe9;--muted:#9ca3af;--muted2:#d1d5db;
+  --glass:rgba(20,20,20,.72);--glass-b:rgba(223,163,77,.14);
+  --grad:linear-gradient(120deg,var(--gold1),var(--gold2) 40%,var(--mag2) 70%,var(--cyan2));
+  --aurora-opacity:.55;--aurora-speed:14s;
+  --serif:'Noto Serif SC','Songti SC','STSong',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  /* [修正1] 用户要求字体统一微软雅黑，故把默认无衬线栈前置雅黑 */
+}
+body{font-family:'Microsoft YaHei','PingFang SC',-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--char900);color:var(--ink);line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* 背景极光 */
+.aurora{position:fixed;inset:0;z-index:-2;background:radial-gradient(70vw 55vh at 12% -6%,rgba(192,110,36,.42),transparent 62%),radial-gradient(60vw 50vh at 92% 0%,rgba(166,75,214,.40),transparent 62%),radial-gradient(45vw 40vh at 50% 42%,rgba(223,163,77,.14),transparent 70%),radial-gradient(75vw 60vh at 80% 80%,rgba(42,157,159,.42),transparent 68%),radial-gradient(60vw 45vh at 8% 94%,rgba(223,163,77,.26),transparent 65%),#0d0f12}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:var(--aurora-opacity);mix-blend-mode:screen;z-index:-1}
+.b1{width:46vw;height:46vw;background:var(--gold3);top:-12vw;left:-8vw;animation:float1 var(--aurora-speed) ease-in-out infinite alternate}
+.b2{width:40vw;height:40vw;background:var(--cyan3);bottom:-14vw;right:-6vw;animation:float2 calc(var(--aurora-speed)*1.2) ease-in-out infinite alternate}
+.b3{width:34vw;height:34vw;background:var(--mag3);top:30vh;right:18vw;animation:float3 calc(var(--aurora-speed)*1.4) ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(6vw,4vh) scale(1.1)}}
+@keyframes float2{to{transform:translate(-5vw,-3vh) scale(1.08)}}
+@keyframes float3{to{transform:translate(-4vw,5vh) scale(1.12)}}
+.grain{position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* 进度条 */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--gold3),var(--mag3),var(--cyan3));box-shadow:0 0 12px rgba(212,136,46,.6)}
+/* 导航 */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.42);backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-b);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.nav-inner{max-width:1180px;margin:0 auto;display:flex;gap:4px;padding:10px 16px;align-items:center}
+nav b{color:var(--gold1);font-family:var(--serif);font-size:15px;font-weight:700;padding:6px 10px;flex:0 0 auto}
+nav a{padding:6px 12px;font-size:13px;color:var(--muted);border-radius:20px;flex:0 0 auto;transition:.2s;text-decoration:none}
+nav a:hover{background:var(--gold3);color:#0a0a0a}
+/* hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 20px 60px;position:relative}
+.hero .tag{display:inline-block;padding:6px 16px;border:1px solid var(--glass-b);border-radius:20px;color:var(--cyan2);font-size:13px;letter-spacing:.18em;margin-bottom:22px}
+.hero h1{font-family:var(--serif);font-size:clamp(2rem,7vw,3.6rem);font-weight:900;line-height:1.15}
+.hero h1 .gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:220% auto;animation:shimmer 6s linear infinite}
+.hero .sub{margin-top:18px;color:var(--muted2);font-size:clamp(15px,3vw,19px);max-width:680px}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.hero .meta span{font-size:12.5px;color:var(--muted);border:1px solid var(--glass-b);border-radius:20px;padding:5px 14px;background:var(--glass)}
+.kpi-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:42px}
+.kpi{min-width:150px;padding:18px 22px;background:var(--glass);border:1px solid var(--glass-b);border-radius:1rem;backdrop-filter:blur(16px)}
+.kpi .num{font-family:var(--serif);font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kpi .lab{font-size:12.5px;color:var(--muted);margin-top:4px}
+.scroll-hint{margin-top:46px;color:var(--muted);font-size:13px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+/* section */
+section{max-width:1180px;margin:0 auto;padding:clamp(60px,9vw,120px) 18px;position:relative;content-visibility:auto;contain-intrinsic-size:auto 1200px}
+.bg-char{background:transparent;max-width:none;padding-left:0;padding-right:0}
+.bg-char>div{max-width:1180px;margin:0 auto;padding:clamp(60px,9vw,120px) 18px}
+.sec-head{margin-bottom:26px}
+.glyph{position:absolute;right:2vw;top:6vh;font-family:var(--serif);font-size:clamp(8rem,22vw,16rem);color:transparent;-webkit-text-stroke:1.5px rgba(223,163,77,.14);opacity:.5;pointer-events:none;z-index:0;line-height:1}
+.eyebrow{font-size:12.5px;letter-spacing:.42em;color:var(--cyan2);text-transform:uppercase;margin-bottom:10px;position:relative;z-index:1}
+.sec-head h2{font-family:var(--serif);font-size:clamp(1.5rem,4.4vw,2.3rem);font-weight:900;position:relative;z-index:1;line-height:1.25}
+.sec-head h2 .gold-grad,.lead .gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:220% auto;animation:shimmer 6s linear infinite}
+.lead{color:var(--muted2);font-size:15px;line-height:1.95;max-width:640px;margin-top:12px;position:relative;z-index:1}
+@keyframes shimmer{to{background-position:220% center}}
+/* 网格卡片 */
+.grid-2,.grid-3,.grid-4{display:grid;gap:18px;position:relative;z-index:1;margin-top:26px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--glass);border:1px solid var(--glass-b);border-radius:1.2rem;padding:22px;backdrop-filter:blur(16px);transition:transform .4s,box-shadow .4s;border-top:3px solid var(--gold3)}
+.card:hover{transform:translateY(-8px);box-shadow:0 25px 50px -18px rgba(212,136,46,.4)}
+.card.c-cyan{border-top-color:var(--cyan3)}
+.card.c-mag{border-top-color:var(--mag3)}
+.card h3{font-family:var(--serif);font-size:1.15rem;color:var(--gold1);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card.c-cyan h3{color:var(--cyan1)}
+.card.c-mag h3{color:var(--mag1)}
+.card h3::before{content:"";width:5px;height:18px;background:var(--grad);border-radius:3px;display:inline-block;flex:none}
+.card p{font-size:13.5px;color:var(--muted2);line-height:1.85}
+.card .big{font-family:var(--serif);font-size:1.9rem;font-weight:800;line-height:1;margin:8px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.card .em{font-size:12.5px;color:var(--muted);margin-top:6px}
+.card ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.card li{font-size:13.5px;color:var(--muted2);padding-left:18px;position:relative;line-height:1.7}
+.card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--gold3)}
+.card.c-cyan li::before{background:var(--cyan3)}
+.card.c-mag li::before{background:var(--mag3)}
+.card .tag-t{font-size:11.5px;letter-spacing:.14em;color:var(--cyan2);font-weight:700}
+.card .foot-t{font-size:12.5px;color:var(--gold1);margin-top:14px;padding-top:12px;border-top:1px dashed var(--glass-b);line-height:1.7}
+/* 金句 */
+.quote{margin:30px 0 0;padding:22px 26px;border-left:4px solid var(--gold3);background:rgba(212,136,46,.07);border-radius:0 1rem 1rem 0;position:relative;z-index:1}
+.quote .gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--serif);font-weight:700}
+/* 桥接 */
+.bridge{display:flex;align-items:center;gap:14px;margin:20px 0 0;position:relative;z-index:1}
+.bridge .ln{height:2px;flex:1;background:linear-gradient(90deg,transparent,var(--glass-b),transparent)}
+.bridge .bx{font-size:13px;color:var(--cyan2);background:var(--glass);border:1px solid var(--glass-b);padding:8px 20px;border-radius:20px;text-align:center}
+/* 数据卡 */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;position:relative;z-index:1}
+.stat{position:relative;padding:28px 26px 24px;border-radius:1.2rem;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(16px);overflow:hidden;border-top:3px solid var(--mag3)}
+.stat.c2{border-top-color:var(--gold3)}
+.stat.c3{border-top-color:var(--cyan3)}
+.stat .num{font-family:var(--serif);font-size:2.9rem;font-weight:800;line-height:1;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat .unit{font-family:var(--serif);font-size:1rem;color:var(--muted2);margin-left:6px}
+.stat .lb{font-size:15px;font-weight:700;margin-top:16px;color:var(--ink)}
+.stat .ds{font-size:13px;color:var(--muted2);margin-top:10px;line-height:1.8}
+.stat .bg-num{position:absolute;right:-6px;top:-18px;font-family:var(--serif);font-size:8rem;font-weight:800;opacity:.05;line-height:1;color:var(--gold1);pointer-events:none}
+.note-bar{margin-top:22px;padding:18px 22px;background:rgba(42,157,159,.09);border:1px solid rgba(42,157,159,.28);border-radius:1rem;font-size:14px;color:var(--muted2);line-height:1.8;position:relative;z-index:1}
+.note-bar b{color:var(--cyan1)}
+/* 对比双栏 */
+.cmp{display:grid;grid-template-columns:1fr;gap:18px;margin-top:26px;position:relative;z-index:1}
+.cmp-mid{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold1);font-size:13px;letter-spacing:.14em}
+.cmp-mid .ar{width:1px;height:26px;background:var(--grad)}
+.cmp-col.red{border-top-color:#c2524d}
+.cmp-col.red h3{color:#e88b86}
+.cmp-col.grn{border-top-color:var(--cyan3)}
+.cmp-col.grn h3{color:var(--cyan1)}
+/* 表格 */
+.matrix{overflow-x:auto;background:var(--glass);border:1px solid var(--glass-b);border-radius:1.2rem;padding:10px 18px;backdrop-filter:blur(16px);position:relative;z-index:1;margin-top:26px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid rgba(223,163,77,.1);line-height:1.55;vertical-align:middle;color:var(--muted2)}
+th{font-size:12px;color:var(--cyan2);font-weight:700;letter-spacing:.08em;border-bottom:1.5px solid var(--glass-b)}
+tr:last-child td{border-bottom:none}
+td.ind{font-weight:700;color:var(--gold1);white-space:nowrap}
+td .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.tag-mini{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:12px;white-space:nowrap;border:1px solid var(--glass-b)}
+.t-a{color:var(--mag1);background:rgba(166,75,214,.12)}
+.t-b{color:var(--cyan1);background:rgba(42,157,159,.12)}
+.t-c{color:var(--gold1);background:rgba(212,136,46,.12)}
+.t-d{color:#df9a6c;background:rgba(223,154,108,.12)}
+/* 案例墙 */
+.case{position:relative;padding:22px;border-top:3px solid var(--gold3)}
+.case.c-mag{border-top-color:var(--mag3)}.case.c-cyan{border-top-color:var(--cyan3)}
+.case .k{font-size:11.5px;letter-spacing:.14em;color:var(--cyan2);font-weight:700}
+.case h4{font-family:var(--serif);font-size:1.05rem;font-weight:800;margin:10px 0;color:var(--ink);line-height:1.3}
+.case p{font-size:13px;color:var(--muted2);line-height:1.75}
+.case .res{margin-top:14px;font-size:12px;font-weight:700;color:var(--gold1);background:rgba(212,136,46,.1);padding:7px 12px;border-radius:9px;display:inline-block}
+/* SVG */
+.fig-wrap{margin-top:26px;background:var(--glass);border:1px solid var(--glass-b);border-radius:1.2rem;padding:22px;backdrop-filter:blur(16px);position:relative;z-index:1}
+.fig-wrap svg{width:100%;height:auto;display:block}
+.fig-cap{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;letter-spacing:.05em}
+.flow-line{stroke-dasharray:6 7;animation:dashflow 1.1s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-13}}
+.node{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.ring-spin{animation:spin 20s linear infinite;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drawline{stroke-dasharray:1;stroke-dashoffset:1}
+.in .drawline,.fx-play .drawline{animation:drawline 2.4s ease forwards}
+@keyframes drawline{to{stroke-dashoffset:0}}
+/* 成本条 */
+.cost-row{margin-top:18px}
+.cost-row .lab{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted2);margin-bottom:8px}
+.cost-row .lab b{color:var(--ink)}
+.cost-track{height:10px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden}
+.cost-track i{display:block;height:100%;border-radius:8px;width:0;background:var(--grad)}
+.in .cost-track i,.fx-play .cost-track i{animation:grow var(--fx-t-bar,1.6s) cubic-bezier(.16,1,.3,1) .25s forwards}
+@keyframes grow{to{width:var(--w)}}
+.cost-note{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.8;border-top:1px dashed var(--glass-b);padding-top:14px}
+/* 决策清单 */
+.dual-col h3{font-family:var(--serif);font-size:1.15rem;color:var(--gold1);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.dual-col.c-mag h3{color:var(--mag1)}
+.dual-col h3 .n{width:28px;height:28px;border-radius:9px;background:rgba(212,136,46,.16);border:1px solid var(--glass-b);color:var(--gold1);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:14px;flex:none}
+.dual-col.c-mag h3 .n{background:rgba(166,75,214,.16);color:var(--mag1)}
+.item{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--glass-b);font-size:13.5px;color:var(--muted2);line-height:1.7}
+.item:last-child{border-bottom:none}
+.item .ix{font-family:var(--serif);font-weight:700;color:var(--gold1);flex:0 0 22px}
+.dual-col.c-mag .item .ix{color:var(--mag1)}
+.item b{color:var(--ink)}
+/* 金句收尾 */
+.quote-final{position:relative;padding:26px 30px;border:1px solid var(--glass-b);border-radius:1.2rem;background:var(--glass);backdrop-filter:blur(16px);overflow:hidden}
+.quote-final::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grad)}
+.quote-final .qm{font-family:Georgia,serif;font-size:3rem;line-height:1;color:var(--gold1);opacity:.3;position:absolute;left:22px;top:12px}
+.quote-final p{font-family:var(--serif);font-size:1.15rem;font-weight:700;line-height:1.65;color:var(--ink);padding-left:24px}
+.quote-final .who{font-size:12.5px;color:var(--muted);margin-top:12px;padding-left:24px}
+.quote-final.q2::before{background:linear-gradient(120deg,var(--cyan2),var(--mag2))}
+.quote-final.q3::before{background:linear-gradient(120deg,var(--mag2),var(--gold2))}
+.endline{text-align:center;padding:26px 10px;font-size:12px;color:var(--muted);line-height:1.9}
+/* reveal */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.4,0,.2,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+/* 首屏自动入场：不依赖滚动观察，保证首屏始终可见 */
+.hero-in{animation:heroIn .9s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--hi,0)*.12s)}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+/* 全屏按钮 */
+.fsbtn{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:14px;background:rgba(20,20,20,.82);color:var(--gold1);border:1px solid var(--glass-b);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.fsbtn:hover{transform:translateY(-3px);background:var(--gold3);color:#0a0a0a}
+/* footer */
+footer{margin-top:20px;background:var(--char800);color:var(--muted);padding:34px 18px;text-align:center;font-size:12.5px;border-top:1px solid var(--glass-b)}
+footer b{color:var(--gold1)}
+/* 响应式 */
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr}.kpi-row{gap:12px}.kpi{min-width:132px}.stat-grid{grid-template-columns:1fr}.glyph{font-size:30vw;opacity:.35}.hero h1{font-size:clamp(1.8rem,8vw,2.6rem)}.quote-final p{font-size:1.02rem}}
+@media(max-width:480px){.grid-2,.grid-4{grid-template-columns:1fr}.glyph{font-size:34vw;opacity:.3}.card{padding:18px}.sec-head h2{font-size:1.4rem}.hero{padding:60px 16px 40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.drawline{stroke-dashoffset:0}.cost-track i{width:var(--w)}}
+
+/* [修正2] 原文件 h1 渐变只作用在 .hero h1 .gold-grad；此处补一条全局安全兜底，防止其它位置的 .gold-grad 无样式 */
+.gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:220% auto;animation:shimmer 6s linear infinite}
+
+/* 三态徽标：评分等级 / 数据置信度 / 决策状态 */
+.dec-bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px;position:relative;z-index:1}
+.dec{flex:1 1 150px;background:var(--glass);border:1px solid var(--glass-b);border-radius:.9rem;padding:14px 16px;backdrop-filter:blur(12px)}
+.dec i{display:block;font-style:normal;font-size:11.5px;letter-spacing:.1em;color:var(--cyan2);margin-bottom:6px}
+.dec b{font-family:var(--serif);font-size:1.4rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* 六项硬门槛状态 */
+.gate-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;position:relative;z-index:1}
+.gate{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--glass-b);background:var(--glass)}
+.g-ok{color:var(--cyan1);border-color:rgba(42,157,159,.45)}
+.g-no{color:#e88b86;border-color:rgba(194,82,77,.5)}
+.g-wait{color:var(--gold1)}
+/* 口径提示行 */
+.hint-line{margin:10px 0 22px;font-size:12.5px;color:var(--muted);padding-left:12px;border-left:2px solid var(--glass-b);position:relative;z-index:1}
+/* 双情景对比 */
+.sc-wrap{margin-top:28px;background:linear-gradient(180deg,rgba(28,26,23,.72),rgba(16,16,18,.72));border:1px solid var(--glass-b);border-radius:1.2rem;padding:24px;backdrop-filter:blur(16px);position:relative;z-index:1}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sc-title{font-family:var(--serif);font-size:1.15rem;font-weight:800;color:var(--ink)}
+.sc-sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+.sc-diff{text-align:right}
+.sc-diff span{display:block;font-size:11.5px;color:var(--cyan2);letter-spacing:.1em}
+.sc-diff b{font-family:var(--serif);font-size:1.5rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sc-card{border:1px solid var(--glass-b);border-radius:1rem;padding:18px 18px 14px;background:rgba(255,255,255,.035);transition:transform .3s}
+.sc-card:hover{transform:translateY(-3px)}
+.sc-target{border-top:3px solid var(--gold3)}
+.sc-cons{border-top:3px solid var(--cyan3)}
+.sc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.sc-tag{font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.sc-pc{font-family:var(--serif);font-size:1.05rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sc-bar{position:relative;height:12px;background:rgba(255,255,255,.07);border-radius:99px}
+.sc-bar i{display:block;height:100%;border-radius:99px}
+.sc-bar i.is-profit{background:linear-gradient(90deg,var(--gold3),var(--gold1))}
+.sc-bar i.is-loss{background:linear-gradient(90deg,#8f3b36,#c2524d)}
+.sc-be{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--muted2);opacity:.9}
+.sc-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:9px}
+.sc-profit{display:flex;align-items:baseline;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed var(--glass-b)}
+.sc-profit .pl{font-size:12px;color:var(--muted)}
+.sc-profit b{font-family:var(--serif);font-size:1.55rem;font-weight:800;line-height:1}
+.sc-profit b.pos{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sc-profit b.neg{color:#e88b86}
+.sc-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sc-meta div{background:rgba(0,0,0,.18);border-radius:.6rem;padding:9px 11px}
+.sc-meta i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-bottom:3px}
+.sc-meta b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sc-verdict{margin-top:18px;padding:14px 16px;border-left:3px solid var(--gold3);background:rgba(212,136,46,.08);border-radius:0 .8rem .8rem 0;font-size:13.5px;color:var(--ink);line-height:1.8}
+.sc-verdict b{color:var(--gold1)}
+.sc-note{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.75}
+@media(max-width:900px){.sc-grid{grid-template-columns:1fr}}
+  .nb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;position:relative;z-index:1}
+  .nb-card{background:var(--glass);border:1px solid var(--glass-b);border-radius:1rem;padding:18px;backdrop-filter:blur(12px);border-top:3px solid var(--gold3)}
+  .nb-card h3{font-family:var(--serif);font-size:.98rem;color:var(--gold1);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+  .nb-card h3 span{font-size:11.5px;color:var(--muted);font-weight:400}
+  .nb-row{display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--muted2);padding:6px 0;border-bottom:1px dashed rgba(223,163,77,.1)}
+  .nb-row:last-child{border-bottom:none}
+  .nb-i{font-size:10.5px;color:var(--gold3);flex:0 0 18px}
+  .nb-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nb-d{font-variant-numeric:tabular-nums;color:var(--muted);flex:0 0 auto}
+  .nb-empty{font-size:12px;color:var(--muted);padding:8px 0}
+  @media(max-width:900px){.nb-grid{grid-template-columns:1fr}}
+
+/* 区域基本盘：城市与区县经济人口 */
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;position:relative;z-index:1}
+.reg-card{background:var(--glass);border:1px solid var(--glass-b);border-radius:1rem;padding:20px 20px 14px;backdrop-filter:blur(12px);border-top:3px solid var(--gold3)}
+.reg-card-2{border-top-color:var(--cyan3)}
+.reg-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.reg-h span{font-family:var(--serif);font-size:1.05rem;font-weight:800;color:var(--gold1)}
+.reg-h i{font-style:normal;font-size:11px;color:var(--muted)}
+.reg-kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(223,163,77,.12)}
+.reg-kv:last-child{border-bottom:none}
+.reg-kv i{font-style:normal;font-size:12.5px;color:var(--muted2);flex:0 0 auto}
+.reg-kv span{text-align:right}
+.reg-kv b{display:block;font-family:var(--serif);font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.reg-kv em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.reg-miss{font-size:12.5px;color:var(--muted);line-height:1.9}
+.reg-miss code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;font-size:11.5px}
+.reg-read{margin-top:16px;font-size:13px;color:var(--muted2);line-height:1.85;padding-left:12px;border-left:2px solid var(--gold3);position:relative;z-index:1}
+.reg-read b{color:var(--gold1)}
+.reg-note{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.75;position:relative;z-index:1}
+/* 连锁品牌分布 */
+.br-wrap{margin-top:18px;background:var(--glass);border:1px solid var(--glass-b);border-radius:1rem;padding:6px 18px;backdrop-filter:blur(12px);position:relative;z-index:1}
+.br-head,.br-row{display:grid;grid-template-columns:1fr 72px 190px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px dashed rgba(223,163,77,.12)}
+.br-head{font-size:11px;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--glass-b)}
+.br-row:last-child{border-bottom:none}
+.br-n{font-size:13.5px;color:var(--ink)}
+.br-c{font-family:var(--serif);font-size:14px;font-weight:800;color:var(--gold1);text-align:right;font-variant-numeric:tabular-nums}
+.br-d{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.br-empty{padding:18px 0;font-size:12.5px;color:var(--muted)}
+/* 人气指数 */
+.vi-wrap{margin-top:18px;display:flex;gap:22px;align-items:center;background:var(--glass);border:1px solid var(--glass-b);border-radius:1rem;padding:22px;backdrop-filter:blur(12px);position:relative;z-index:1}
+.vi-score{flex:0 0 132px;text-align:center;border-right:1px solid var(--glass-b);padding-right:22px}
+.vi-score b{display:block;font-family:var(--serif);font-size:2.9rem;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.vi-score i{font-style:normal;font-size:11px;color:var(--muted)}
+.vi-score span{display:block;margin-top:8px;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.vi-parts{flex:1;display:flex;flex-direction:column;gap:9px}
+.vi-row{display:flex;align-items:center;gap:10px}
+.vi-k{flex:0 0 62px;font-size:12px;color:var(--muted2)}
+.vi-bar{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.vi-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold3),var(--gold1))}
+.vi-v{flex:0 0 116px;text-align:right;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.is-mid .vi-bar i{background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+.is-low .vi-bar i{background:linear-gradient(90deg,#8f6a3b,#b08a55)}
+@media(max-width:900px){.reg-grid{grid-template-columns:1fr}.vi-wrap{flex-direction:column;align-items:stretch}.vi-score{border-right:none;border-bottom:1px solid var(--glass-b);padding:0 0 16px}}
+
+/* 区位图：底图 + SVG 散点叠加 */
+.map-wrap{position:relative;border-radius:.8rem;overflow:hidden;line-height:0}
+.map-wrap img{width:100%;height:auto;display:block}
+.map-dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* 区域综述：五维雷达 */
+.radar-wrap{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:center;margin:22px 0 6px;background:var(--glass);border:1px solid var(--glass-b);border-radius:1.2rem;padding:22px;backdrop-filter:blur(14px);position:relative;z-index:1}
+.radar-l svg{display:block;width:100%;height:auto}
+.radar-h{font-family:var(--serif);font-size:1rem;color:var(--ink);margin-bottom:14px}
+.radar-h b{font-size:1.7rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin:0 4px}
+.radar-h i{font-style:normal;font-size:11px;color:var(--muted)}
+.rv-list{display:flex;flex-direction:column;gap:9px}
+.rv-row{display:flex;align-items:center;gap:10px}
+.rv-k{flex:0 0 64px;font-size:12px;color:var(--muted2)}
+.rv-bar{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.rv-bar i{display:block;height:100%;border-radius:99px}
+.rv-bar i.ok{background:linear-gradient(90deg,var(--gold3),var(--gold1))}
+.rv-bar i.mid{background:linear-gradient(90deg,#8a6a3c,#c99a55)}
+.rv-bar i.bad{background:linear-gradient(90deg,#7d3a36,#c2524d)}
+.rv-row b{font-family:var(--serif);font-size:13.5px;color:var(--ink);min-width:26px;text-align:right}
+.rv-row em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.radar-note{margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.8}
+.radar-note b{color:var(--gold1)}
+/* 周边配套 */
+.am-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;position:relative;z-index:1}
+.am-card{background:var(--glass);border:1px solid var(--glass-b);border-radius:.9rem;padding:16px 14px;text-align:center;backdrop-filter:blur(12px)}
+.am-num{font-family:var(--serif);font-size:1.75rem;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.am-num i{font-style:normal;font-size:11px;color:var(--muted);margin-left:2px;-webkit-text-fill-color:var(--muted)}
+.am-lbl{font-size:12px;color:var(--muted2);margin-top:7px}
+.am-near{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.am-transit{margin-top:14px;font-size:13px;color:var(--muted2);line-height:1.9;padding-left:12px;border-left:2px solid var(--gold3);position:relative;z-index:1}
+.am-transit b{color:var(--gold1)}
+.edu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;position:relative;z-index:1}
+.edu-col{background:var(--glass);border:1px solid var(--glass-b);border-radius:.9rem;padding:14px 14px 10px;backdrop-filter:blur(12px)}
+.edu-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:var(--gold1);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--glass-b)}
+.edu-h span{font-size:10.5px;font-weight:400;color:var(--muted)}
+.edu-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--muted2);padding:4px 0}
+.edu-row i{font-style:normal;font-size:9.5px;color:var(--gold3);flex:0 0 14px}
+.edu-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edu-row em{font-style:normal;font-size:10.5px;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.edu-empty{font-size:11.5px;color:var(--muted);padding:6px 0}
+@media(max-width:900px){.radar-wrap{grid-template-columns:1fr}.am-grid{grid-template-columns:repeat(2,1fr)}.edu-grid{grid-template-columns:1fr}}
+
+
+/* ===== 工作台补充样式（基于极光骨架令牌） ===== */
+html{background:#0d0f12}
+body{background:transparent;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 90px;position:relative;z-index:1}
+.toph{margin:56px 0 34px;position:relative}
+.toph .tagline{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--cyan2);border:1px solid var(--glass-b);border-radius:20px;padding:5px 14px;margin-bottom:18px;background:var(--glass)}
+.toph h1{font-family:var(--serif);font-size:clamp(1.8rem,4.6vw,2.6rem);font-weight:900;line-height:1.22}
+.toph h1 .gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:220% auto;animation:shimmer 6s linear infinite}
+.toph p{color:var(--muted2);font-size:14px;line-height:1.9;margin-top:12px;max-width:680px}
+.toph img.logo{height:58px;display:block;margin-bottom:18px}
+.toph .meta-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.toph .meta-line span{font-size:12.5px;color:var(--muted);border:1px solid var(--glass-b);border-radius:20px;padding:5px 14px;background:var(--glass)}
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.mod{position:relative;display:block;text-decoration:none;color:inherit;min-height:176px;padding:22px 22px 18px;background:var(--glass);border:1px solid var(--glass-b);border-radius:1.2rem;backdrop-filter:blur(16px);transition:transform .35s,box-shadow .35s,border-color .35s;overflow:hidden}
+.mod:hover{transform:translateY(-5px);box-shadow:0 22px 44px -18px rgba(212,136,46,.38);border-color:rgba(223,163,77,.32)}
+a.mod{border-top:3px solid var(--gold3);cursor:pointer}
+a.mod::after{content:"查看完整记录 →";position:absolute;right:22px;top:22px;font-size:12px;color:var(--gold1);opacity:.85;letter-spacing:.04em;transition:opacity .3s,transform .3s}
+a.mod:hover::after{opacity:1;transform:translateX(3px)}
+.mod .mod-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.mod .mod-h i{font-style:normal;font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold1);opacity:.7;flex:none}
+.mod .mod-h b{font-family:var(--serif);font-size:1.08rem;color:var(--gold1);font-weight:800;display:flex;align-items:center;gap:8px}
+.mod .mod-h b::before{content:"";width:4px;height:15px;background:var(--grad);border-radius:3px;display:inline-block}
+.mod.c2 .mod-h b::before{background:linear-gradient(120deg,var(--cyan3),var(--cyan1))}
+.mod.c3 .mod-h b::before{background:linear-gradient(120deg,var(--mag3),var(--mag1))}
+.mod .latest{font-size:12px;color:var(--cyan2);letter-spacing:.14em;font-weight:700;margin-bottom:4px}
+.mod .arrow{position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gold1);opacity:.75;transition:transform .3s,opacity .3s}
+.mod:hover .arrow{transform:translateY(-50%) translateX(4px);opacity:1}
+.mod .date{font-family:var(--serif);font-size:1.5rem;font-weight:800;line-height:1.15;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.mod .excerpt{font-size:13px;color:var(--muted2);line-height:1.8;margin-top:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-right:44px;min-height:70px}
+.mod .count{position:absolute;right:22px;bottom:16px;font-size:11.5px;color:var(--gold1);border:1px solid rgba(223,163,77,.28);border-radius:20px;padding:3px 10px;background:rgba(212,136,46,.10);letter-spacing:.02em}
+.mod .empty{font-size:13px;color:var(--muted);line-height:1.85;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;min-height:84px;gap:8px}
+.mod.is-empty{display:flex;flex-direction:column}
+.mod .empty::before{display:none}
+
+.mod .empty-top{color:var(--muted);font-size:12px;letter-spacing:.14em}
+
+/* 详情页 */
+.detail-wrap{max-width:920px;margin:0 auto;padding:0 20px 90px;position:relative;z-index:1}
+.detail-head{padding:48px 0 8px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted2);text-decoration:none;padding:7px 14px;border:1px solid var(--glass-b);border-radius:20px;background:var(--glass);margin-bottom:24px;transition:.2s}
+.back:hover{color:var(--gold1);border-color:rgba(223,163,77,.4)}
+.detail-head .tagline{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--cyan2);border:1px solid var(--glass-b);border-radius:20px;padding:5px 14px;margin-bottom:16px;background:var(--glass)}
+.detail-head h1{font-family:var(--serif);font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:900;line-height:1.2}
+.detail-head h1 .gold-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.detail-head p{color:var(--muted2);font-size:13.5px;margin-top:10px}
+.day{position:relative;padding:26px 0 8px 34px;border-left:1px solid var(--glass-b);margin-left:8px}
+.day:last-child{padding-bottom:30px}
+.day::before{content:"";position:absolute;left:-5px;top:33px;width:9px;height:9px;border-radius:50%;background:var(--gold1);box-shadow:0 0 12px rgba(233,192,125,.65)}
+.day:first-child::before{background:var(--cyan1);box-shadow:0 0 12px rgba(127,224,230,.7)}
+.day .d-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.day .d-date{font-family:var(--serif);font-size:1.35rem;font-weight:800;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.day .d-sub{font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.day .d-list{display:flex;flex-direction:column;gap:10px}
+.day .it{font-size:14px;color:var(--muted2);line-height:1.9;padding-left:26px;position:relative}
+.day .it .no{position:absolute;left:0;top:0;font-family:var(--serif);font-weight:700;color:var(--gold1);font-size:13px}
+.day .it.sub{padding-left:44px}
+.day .it.sub .no{left:18px;color:var(--cyan1)}
+.day .it.plain{padding-left:16px;color:var(--muted);font-size:13.5px}
+.day .it.inline-plan{padding-left:16px;color:var(--cyan2);font-weight:700;letter-spacing:.04em}
+.day .it.plain .no{display:none}
+.day .plan-head{font-size:13px;font-weight:700;color:var(--cyan1);letter-spacing:.06em;margin-top:6px}
+.day .it.plan{padding-left:26px}
+.day .it.plan .no{position:static;display:inline-block;margin-right:8px;color:var(--cyan1)}
+.day .it.plan .no::before{content:""}
+.day .it.plan .no{width:16px;font-size:12px}
+
+@media(max-width:900px){.mod-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.mod-grid{grid-template-columns:1fr}.wrap,.detail-wrap{padding-left:16px;padding-right:16px;overflow:hidden}.mod{min-height:0}.toph{margin-top:36px}.toph h1{font-size:1.85rem}.toph p{font-size:13.5px}.mod .excerpt{padding-right:0;min-height:0}.mod .count{position:static;display:inline-block;margin-top:10px}a.mod::after{position:static;display:inline-block;margin-left:10px;top:auto;right:auto}}
+
+
+@media print{
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .aurora{position:fixed;inset:0;z-index:-2;background:radial-gradient(70vw 55vh at 12% -6%,rgba(192,110,36,.42),transparent 62%),radial-gradient(60vw 50vh at 92% 0%,rgba(166,75,214,.40),transparent 62%),radial-gradient(45vw 40vh at 50% 42%,rgba(223,163,77,.14),transparent 70%),radial-gradient(75vw 60vh at 80% 80%,rgba(42,157,159,.42),transparent 68%),radial-gradient(60vw 45vh at 8% 94%,rgba(223,163,77,.26),transparent 65%),#0d0f12}
+  .blob,.grain{display:none!important}
+  .mod:hover{transform:none}
+  .mod-grid{gap:14px}
+}
+
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div>
+
+<nav><div class="nav-inner"><b>川禾川调 · 工作台</b><a href="./">首页</a><a href="detail" style="background:var(--gold3);color:#0a0a0a">每日事项记录</a></div></nav>
+<div class="detail-wrap">
+  <div class="detail-head">
+    <a class="back" href="./">← 返回工作台</a>
+    <span class="tagline">每日事项记录 · 完整版</span>
+    <h1>12月19日 <span class="gold-grad">起 17 天记录</span></h1>
+    <p>单向归档：ima 笔记随手记 → 飞书文档正式归档。这里展示飞书里已归档的全部内容，共 17 个日期、125 条。</p>
+  </div>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.19</span><span class="d-sub">3 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>用腾讯会静态代码仓库的方式尝试接入数据，完成数据同步。</div><div class="it"><span class="no">2、</span>和泓动数据沟通GEO，约会下周远程再次沟通。</div><div class="it"><span class="no">3、</span>参加AI共创分享会，理解了超级个体和超级企业，以及企业积累的知识沉淀进行数字化升级的重要性。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.18</span><span class="d-sub">6 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>完成调研工具生成5个真实评估地址，验证数据准确度。</div><div class="it"><span class="no">2、</span>飞书日报+workbuddy自动更新数据验证，目前阻塞中，还需继续研究。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>继续研究解决自动更新数据问题。</div><div class="it plan"><span class="no">2、</span>跟进GEO服务商筛选，又联系了2家新的服务商。</div><div class="it plan"><span class="no">3、</span>外出参加AI共创分享会。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.17</span><span class="d-sub">6 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>现场和乘龙庞总沟通27年GEO规划思路，加强沟通汇报和复盘，建立城市下沉分站。同时可提供GEO教学服务，单人5000包教会。</div><div class="it"><span class="no">2、</span>远程腾讯会议和广州泓动数据沟通GEO优化工作，一年费用19800，一共3000个引流关键词，不达标按照比例退款。</div><div class="it"><span class="no">3、</span>优化选址工具高德地图key消耗逻辑，单次搜索调用从32次降低到12次。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>调研workbuddy自动拉取飞书数据功能。</div><div class="it plan"><span class="no">2、</span>用10个真实的地址检测评估工具。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.16</span><span class="d-sub">6 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>需求收集：飞书日报更新了，自动同步到workbuddy，同时workbuddy手机端可以更新数据。</div><div class="it"><span class="no">2、</span>和何总完成GEO落地思路沟通，明确了目前两条腿走路的方案，同时把选址工具和GEO作为当前以及中长期主要目标。</div><div class="it"><span class="no">3、</span>完成选址工具演示，但是目前高德地图基础搜索服务额度用尽，正在联系评估外部服务商报价，考虑到每个月会出1000-2000份评估文件。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>上午：和乘龙沟通下一阶段GEO优化思路。</div><div class="it plan"><span class="no">2、</span>下午：和另外一家GEO服务商沟通GEO优化方案。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.15</span><span class="d-sub">10 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>用workbuddy创建一个思考专家，正在训练知识内容。</div><div class="it"><span class="no">2、</span>完成选址小工具页面优化。</div><div class="it sub"><span class="no">1）</span>删除冗余代码，提高页面流畅度和响应速度；</div><div class="it sub"><span class="no">2）</span>同步做了两个版本切换，一个极光风格一个官网风格；</div><div class="it sub"><span class="no">3）</span>完成两种下载报告生成，一个是Html页面，一个是PDF文件。</div><div class="it sub"><span class="no">4）</span>选址从青羊区扩大到了全川。</div><div class="it"><span class="no">3、</span>和傅姐以及源哥沟通GEO事项，结论是约乘龙现场沟通，对比几家方案。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>演示选址小工具，修复部分bug。</div><div class="it plan"><span class="no">2、</span>目前高德地图key流量已耗尽，需要重新换号申请。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.14</span><span class="d-sub">8 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>内部会议沟通，和傅姐还有源哥沟通后续GEO优化工作，需要从内部建立阶段性目标，从顶层设计开始着手。</div><div class="it"><span class="no">2、</span>和擎帆云沟通豆包GEO优化落地方案，思路和过程都比较清晰，优先统一信源、建立语料库、权威自媒体发稿。</div><div class="it"><span class="no">3、</span>选址小工具初版定稿，江哥提了部分优化调整，一个是页面部分，一个是模型部分。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>选址小工具调整，优先调整页面，后续模型从青羊区陆续扩展到四川和全国（token和key消耗较大）。</div><div class="it plan"><span class="no">2、</span>修改AI培训文档。</div><div class="it plan"><span class="no">3、</span>内部评估擎帆云的落地方案可行性。</div><div class="it plain">先把logo统一、再接入全国，内网使用，本数据来源于高德等平台，不构成投资建议。川禾川调技术研发团队独家大数据分析。结论先取消</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.11</span><span class="d-sub">8 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>有一个生产豆瓣酱的厂家，想和我们合作成为我们的服务商，想约我们线下沟通。</div><div class="it"><span class="no">2、</span>GEO优化：</div><div class="it sub"><span class="no">1）</span>完成用豆包测试10个固定问题，已记录在AI测试基线。</div><div class="it sub"><span class="no">2）</span>创建20个客户常见问题，但是需要商务同事核实确认。</div><div class="it sub"><span class="no">3）</span>查询到51job上公司信息需要更新，下周联系同事更新。</div><div class="it"><span class="no">3、</span>选址评估工具：</div><div class="it sub"><span class="no">4）</span>完成初步演示，目前所有数据是基于高德地图开放平，暂无美团、抖音数据。已经确认美团、抖音没有开放商圈以及商家数据。</div><div class="it"><span class="no">4、</span>51job上面需要更新信息： https://companyadc.51job.com/companyads/ads/37/36632/36631004/index.htm</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.10</span><span class="d-sub">5 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>上午参加AI沟通会，和火星交流搭建产品文档索引（图片+编号）以及GEO流程等问题。</div><div class="it"><span class="no">2、</span>下午参加认知边界的交流会，主要是给电商平台赋能，解决电商运营和全域数据等问题。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>梳理完整GEO优化完整工作流程，以及执行计划。</div><div class="it plan"><span class="no">2、</span>餐饮选址小工具继续开发优化。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.09</span><span class="d-sub">7 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>整理AI认知与工具落地_管理层培训文档。</div><div class="it"><span class="no">2、</span>和财务谢璐瑶沟通智能会议纪要的诉求。</div><div class="it"><span class="no">3、</span>和业务中心杨帆沟通目前市面上边界猎手的功能拆解。</div><div class="it"><span class="no">4、</span>确定短期和中期目标：短期是管理层AI认知和培训以及GEO，中期是把个人能力萃取成技能。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>和外部技术沟通工作台搭建。</div><div class="it plan"><span class="no">2、</span>编写培训文档。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.08</span><span class="d-sub">10 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>选址小工具开发，页面体验优化完毕。</div><div class="it"><span class="no">2、</span>和严老师沟通自动剪辑视频的工具，经过核查目前市面上暂无成熟的自动剪辑视频的工具（剪映等工具也没有开放自动操作工作台的权限），只有自动增加片头和片尾的小工具。</div><div class="it"><span class="no">3、</span>梳理如何高质量进行GEO投喂和展示概率加大方案？</div><div class="it sub"><span class="no">1）</span>增加公司在知名平台的官方认证账号，定期发布公司动态，所有平台名称保持一致。比如抖音号、小红书号、今日头条、知乎、百家号、搜狐号、微信公众号。</div><div class="it sub"><span class="no">2）</span>垂直类站点（注册提交企业信息和产品信息）：foodmate.net食品伙伴网、1688、huangye88.com、免费黄页网b2b168.org、搜好货912688.com。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>和陈守江沟通GEO投喂问题。</div><div class="it plan"><span class="no">2、</span>梳理AI认知与工具落地管理层培训方案。</div><div class="it plan"><span class="no">3、</span>选址小工具继续开发。</div><div class="it plan"><span class="no">4、</span>头脑风暴需求：做一个底料产品查询小程序，包含开店知识学习，查看资料。做一个员工排班功能。做一个供应链对账功能。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.07</span><span class="d-sub">11 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>继续餐饮行业选址小工具的研究，今天已经把workbuddy和codex打通了，先选一个片区做最小化验证。</div><div class="it"><span class="no">2、</span>梳理目前公司可执行的FDE实践方法论：</div><div class="it sub"><span class="no">1）</span>选场景：高价值+短期闭环</div><div class="it plain">一是高价值，能给营收、利润、转化率带来帮助；二是短期能闭环，做完之后看得到效果。先把整条工作流梳理一遍，列出十多个痛点，然后只选其中一个。</div><div class="it sub"><span class="no">2）</span>人机分工：不是能做，而是愿意让AI做</div><div class="it plain">一线愿不愿意把活交给AI，是业绩判断而不是技术判断，因为出了问题还是人来担责。所以只部署工具没用，要有清晰的人机分工规则，什么事人做，什么事AI做。</div><div class="it sub"><span class="no">3）</span>知识库：提炼到二三万字，不是堆资料</div><div class="it plain">做知识库不是弄一堆资料给AI读，堆多了反而会出问题。正确的方向不是往知识库里面堆，而是往里面提炼。</div><div class="it sub"><span class="no">4）</span>落地要管理预期</div><div class="it plain">AI幻觉一定存在，不存在百分百确定。所以要分析需求、最小验证、放大复制、全面落地。</div><div class="it"><span class="no">3、</span>梳理电商详情页提示词，慢慢训练成skill技能。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.06</span><span class="d-sub">2 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>完成入职培训学习</div><div class="it"><span class="no">2、</span>做了两个skill技能，一个是暗金色html，一个是deckhtml。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.05</span><span class="d-sub">4 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>下周三和江哥讨论“如何高质量进行GEO投喂和展示概率加大”。</div><div class="it"><span class="no">2、</span>开始初步搭建业务中心知识库，结合已有电话话术和面谈技巧，以及餐饮行业销售技巧，做初步问答。</div><div class="it"><span class="no">3、</span>参加AI共创计划训练营。</div><div class="it plain">训练营心得：使用AI的底层逻辑是驾驭它，让自己变成超级个体。当前AI的三驾马车分别是模型、连接器、专家。把个人过往的知识和经验给AI，让AI全面了解你。训练多个技能，把多个技能组合成专家，让专家持续更新并学习，多个专家就是数字员工，多个数字员工就是每个人的超级个体。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.04</span><span class="d-sub">9 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>和乘龙的技术沟通川禾官网GEO优化进度，我协助在各大垂直类站点注册提交注册企业信息和产品信息。</div><div class="it"><span class="no">2、</span>完成屋头食品2个需求沟通：</div><div class="it sub"><span class="no">1）</span>目前电商平台生成详情页较为麻烦，需要先写好每一屏的文案，然后交给美工设计每一屏的页面，最后拼装成一个完整的详情页。</div><div class="it sub"><span class="no">2）</span>现有插件抓取PDD评论只能20条，希望用其他方式抓取更多拼多多评价。</div><div class="it"><span class="no">3、</span>参加业务中心新员工入职培训，了解目前常用几款火锅底料和油料配比，不同地区配比不同。了解火锅和串串的经营模式，方便精准锁定客户需求。以及常见问题解答，比如荤汤和底料成本。感受是培训内容较为细致和全面，对底料、配方、辅料、开店等都有了一个直观的认知，这也只是冰山一角，后续在实践中需要不断加强学习。</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>学习和收集梳理业务中心产品详细资料以及对客话术等资料。</div><div class="it plan"><span class="no">2、</span>评估AI生成电商平台详情页需求和最小化验证方案。</div><div class="it plan"><span class="no">3、</span>临时：预计需要出差外部学习。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.03</span><span class="d-sub">6 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>完成川禾川调GEO搜索优化沟通，目前搏味官网在GEO搜索的权重中占比超过川禾，被AI判定为川禾官网，正在协助技术人员解决。</div><div class="it"><span class="no">2、</span>完成屋头食品飞书CLI智能体创建。</div><div class="it"><span class="no">3、</span>用Codex初步规划川禾川调业务中心智能体和业务中心知识速查方案搭建。</div><div class="it plain">明日工作：</div><div class="it"><span class="no">4、</span>给GEO提供川禾川调官网FTP和后台账号密码。</div><div class="it"><span class="no">5、</span>同步参加业务中心销售新入职培训，深入了解日常工作模式和工作内容，学习业务知识，为智能体规划奠定基础。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.02</span><span class="d-sub">15 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>AI需求收集工作：屋头食品蒋伟提的需求已记录：</div><div class="it"><span class="no">2、</span>根据何总提供的GEO平台，梳理GEO操作流程：</div><div class="it sub"><span class="no">1）</span>添加品牌，设置好提示词，完成监测；</div><div class="it sub"><span class="no">2）</span>整理品牌核心资料如下：企业基础介绍与发展历程、核心产品/服务功能与优势、真实客户案例与落地效果、核心技术与解决方案详情、资质证书荣誉背书与专利</div><div class="it sub"><span class="no">3）</span>整理品牌对应的信源（也就是要发布的平台）；</div><div class="it sub"><span class="no">4）</span>用内容创作助手去写文章并发布；</div><div class="it sub"><span class="no">5）</span>把发布文章的地址导入文章引用报告，可以查看被引用的情况；</div><div class="it"><span class="no">3、</span>川禾搏味目前GEO诊断报告输出：</div><div class="it sub"><span class="no">6）</span>网页部分：需要建站公司修改官网代码。</div><div class="it sub"><span class="no">7）</span>下一步：一、垂直类站点（注册提交企业信息和产品信息）：foodmate.net食品伙伴网、1688、huangye88.com黄页88、免费黄页网 b2b168.org、搜好货 912688.com。二、自媒体部分（注册账号，每天先发布2-3篇）：百家号、搜狐号、今日头条号、知乎</div><div class="plan-head">明日工作计划：</div><div class="it plan"><span class="no">1、</span>联系乘龙GEO商家，沟通GEO优化进度。</div><div class="it plan"><span class="no">2、</span>在垂直类站点注册提交企业信息。</div><div class="it plan"><span class="no">3、</span>和蒋伟沟通详细需求，评估可行性。</div><div class="it plan"><span class="no">4、</span>跟进智能体小工具现场沟通事项（陈守江 江哥）。</div></div></article>
+<article class="day"><div class="d-h"><span class="d-date">2026.12.01</span><span class="d-sub">9 条</span></div><div class="d-list"><div class="it"><span class="no">1、</span>第一天入职签署兼职合同，了解公司情况，和各个职能部门的人都打个照面熟悉下，方便后续开展工作。</div><div class="it"><span class="no">2、</span>和陈守江沟通：</div><div class="it sub"><span class="no">1）</span>沟通美团Agent工具，暂定本周到现场沟通如何使用，目标是学会学好，达到给内部培训使用的条件。</div><div class="it sub"><span class="no">2）</span>豆包GEO广告落地咨询，对接本地GEO商家，暂定本周有初步结果。</div><div class="it"><span class="no">3、</span>和何总沟通：</div><div class="it sub"><span class="no">3）</span>、我自身有多年互联网经验，有做事的方法论，做事有目标有过程有结果，管理过百万级项目。目前需要把这些能力运用到餐饮行业，做餐饮行业AI落地，企业级AI办公咨询，AI工具使用落地。</div><div class="plan-head">明日计划：</div><div class="it plan"><span class="no">1、</span>参加AI在短剧中的应用分享会。</div><div class="it plan"><span class="no">2、</span>学习金明科技GEO平台。（https://geo.sckingme.cn/  账号 jmkj   密码 sckingme）</div></div></article>
+</div>
+<footer>
+  <b>川禾川调集团</b> · 工作台 ｜ 记录数据来源于飞书文档「每日事项记录」 ｜ 单文件自包含 · 不构成投资建议
+</footer>
+</body>
+</html>

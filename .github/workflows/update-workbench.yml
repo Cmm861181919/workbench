@@ -1,0 +1,38 @@
+name: 工作台定时刷新
+
+on:
+  schedule:
+    # 每 2 小时第 17 分跑一次（UTC）。避整点，GitHub 定时任务不保证精确
+    - cron: '17 */2 * * *'
+  workflow_dispatch: {}   # 允许手动点按钮跑一次
+
+permissions:
+  contents: write         # 需要把生成的 HTML 提交回仓库
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 拉飞书数据并生成页面
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+        run: node build.js
+
+      - name: 提交变更
+        run: |
+          git config user.name "workbench-bot"
+          git config user.email "workbench-bot@users.noreply.github.com"
+          git add workbench/
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore: 自动刷新工作台 $(date +'%Y-%m-%d %H:%M')"
+            git push
+          fi
