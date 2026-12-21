@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "workbench-bot"
           git config user.email "workbench-bot@users.noreply.github.com"
-          git add workbench/
+          git add .
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
