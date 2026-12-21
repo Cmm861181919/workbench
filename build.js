@@ -13,10 +13,10 @@
 const fs = require('fs');
 const path = require('path');
 const { fetchDaily } = require('./scripts/feishu_fetch');
-const { renderIndex, renderDetailPage } = require('./workbench/render');
+const { renderIndex, renderDetailPage } = require('./render');
 
 const here = __dirname;
-const OUT = path.join(here, 'workbench');
+const OUT = here;
 
 (async () => {
   const data = await fetchDaily();
