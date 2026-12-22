@@ -1,9 +1,7 @@
 name: 工作台定时刷新
 
 on:
-  schedule:
-    # 每 2 小时第 17 分跑一次（UTC）。避整点，GitHub 定时任务不保证精确
-    - cron: '17 */2 * * *'
+
   workflow_dispatch: {}   # 允许手动点按钮跑一次
 
 permissions:
